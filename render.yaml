@@ -1,0 +1,19 @@
+# Render Blueprint — backend web service
+# Activate in Render Dashboard → New → Blueprint → point at this repo.
+# Frontend is deployed separately on Vercel with root directory "frontend".
+services:
+  - type: web
+    name: datastraw-smart-roster-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false # paste Supabase Postgres connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false # e.g. https://<your-app>.vercel.app
+      - key: PYTHON_VERSION
+        value: "3.13"

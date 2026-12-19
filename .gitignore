@@ -1,0 +1,24 @@
+# secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# databases (local dev artifacts)
+*.db
+*.sqlite3
+
+# node
+node_modules/
+.next/
+out/
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
