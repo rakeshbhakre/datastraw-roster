@@ -37,4 +37,4 @@ Every R1–R10 maps to: DB entities (DATA_MODEL.md), scheduler constraints (SCHE
 ## 8. Risks & dependencies
 - OR-Tools CP-SAT model size: 36 employees × ~30 days × eligible combos — keep variables sparse (only eligible triples) to stay fast.
 - Single-resource brands are inherently fragile: any leave/off on an operating day = infeasible unless a backup assignment exists. Seed includes explicit backup pool + one deliberately understaffed brand to demonstrate diagnostics.
-- Deployment needs user credentials (Vercel/Render/Supabase) — see README "Deployment" for exact steps; local run is fully verified.
+- Deployment needs user credentials — obtained and used on 2026-12-20; the app is live at https://datastraw-smart-roster-web.vercel.app (README §12). Local run is fully verified as well.

@@ -228,6 +228,8 @@ def manual_edit(roster_id: int, payload: ManualEditIn, db: Session = Depends(get
     r = db.get(m.Roster, roster_id)
     if not r:
         raise HTTPException(404, "Roster not found")
+    if r.status == "published":
+        raise HTTPException(409, "Published rosters are read-only")
     row = db.get(m.RosterAssignment, payload.assignment_id)
     if not row or row.roster_id != roster_id:
         raise HTTPException(404, "Roster assignment not found in this roster")
@@ -290,6 +292,8 @@ def apply_change(roster_id: int, payload: ApplyChangeIn,
     r = db.get(m.Roster, roster_id)
     if not r:
         raise HTTPException(404, "Roster not found")
+    if r.status == "published":
+        raise HTTPException(409, "Published rosters are read-only")
     emp = db.get(m.Employee, payload.employee_id)
     if not emp:
         raise HTTPException(404, "Employee not found")

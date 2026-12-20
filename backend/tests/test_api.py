@@ -125,6 +125,21 @@ def test_roster_lifecycle_and_export(client):
     assert v["publishable"] is True
     pub = client.post(f"/api/rosters/{rid}/publish", headers=h)
     assert pub.status_code == 200 and pub.json()["status"] == "published"
+    # Published rosters are read-only: every mutation path must return 409
+    rows = client.get(f"/api/rosters/{rid}/assignments", headers=h).json()
+    aid = rows[0]["id"]
+    ed = client.post(f"/api/rosters/{rid}/edit",
+                     json={"assignment_id": aid, "action": "reassign", "employee_id": 1},
+                     headers=h)
+    assert ed.status_code == 409
+    pt = client.patch(f"/api/rosters/{rid}/assignments/{aid}",
+                      json={"assignment_status": "weekly_off"}, headers=h)
+    assert pt.status_code == 409
+    ac = client.post(f"/api/rosters/{rid}/apply-change",
+                     json={"employee_id": 1, "change_type": "leave",
+                           "start_date": "2026-01-05", "end_date": "2026-01-06"},
+                     headers=h)
+    assert ac.status_code == 409
     csv_r = client.get(f"/api/rosters/{rid}/export?format=csv", headers=h)
     assert csv_r.status_code == 200 and "Date,Employee" in csv_r.text
     xlsx_r = client.get(f"/api/rosters/{rid}/export?format=xlsx", headers=h)

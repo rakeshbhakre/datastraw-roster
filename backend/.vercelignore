@@ -1,0 +1,11 @@
+# Keep local/dev artifacts out of the Vercel function bundle
+datastraw.db
+*.db
+.env
+.env.example
+.pytest_cache/
+__pycache__/
+*.pyc
+tests/
+.vercel/
+Dockerfile

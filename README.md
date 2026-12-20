@@ -364,28 +364,59 @@ cell edit → conflicts → reports → export.
 
 ## 12. Deployment
 
-> **Status: not deployed — blocked on account credentials.** No public URL is
-> claimed here because none has been verified. Exact steps below; the moment
-> credentials are available this is a ~30-minute operation.
+> **Status: DEPLOYED and live-verified on 2026-12-20.**
+>
+> - **App (frontend):** https://datastraw-smart-roster-web.vercel.app
+> - **API (backend):** https://datastraw-smart-roster-api.vercel.app
+> - **Database:** Supabase Postgres (free tier, EU-Ireland), seeded with the
+>   demo dataset (36 employees · 5 pods · 20 brands · 6 processes · holidays ·
+>   leaves · comp-offs · 4 demo accounts).
 
-Target topology (assessment-recommended):
+### Live topology
 
 1. **Database — Supabase (Postgres)**
-   - Create project → copy the connection string → set as `DATABASE_URL` on the
-     backend → start backend (schema auto-creates) → `python3 -m app.seed`.
-2. **Backend — Render**
-   - New Web Service → repo root `backend/` → build `pip install -r requirements.txt`
-     → start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - Env: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS=https://<frontend-domain>`.
-3. **Frontend — Vercel**
-   - Import repo → root `frontend/` → framework preset Next.js
-   - Env: `API_URL=https://<backend-domain>` (server-side rewrite target).
-4. Verify: `/api/health` → login with demo account → generate a month →
-   edit → conflict detection → publish → fresh-browser session.
+   - Connection string stored as `DATABASE_URL` in the backend project's
+     env vars (encrypted).
+   - Driver note: the URL must use the explicit `postgresql+psycopg2://`
+     scheme — SQLAlchemy 2.1 maps a bare `postgresql://` to psycopg v3, which
+     is not a dependency of this app.
+   - Schema auto-creates on first boot (`Base.metadata.create_all`); demo data
+     is loaded with `cd backend && DATABASE_URL=<url> python3 -m app.seed`.
+2. **Backend — Vercel (Python runtime, FastAPI preset)**
+   - Project root `backend/`: `.python-version` pins 3.13, `.vercelignore`
+     keeps local artifacts out of the bundle, `backend/Dockerfile` is retained
+     for any container platform.
+   - Env: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS=https://datastraw-smart-roster-web.vercel.app`.
+   - Build installs `requirements.txt` (bundle ≈ 242 MB, inside the 500 MB
+     limit); the runtime serves the `app.main:app` ASGI object directly
+     (300 s / 2 GB function limits vs. the 12 s CP-SAT time budget).
+3. **Frontend — Vercel (Next.js)**
+   - Project root `frontend/`; env `API_URL=https://datastraw-smart-roster-api.vercel.app`
+     is consumed by `next.config.js` rewrites, so `/api/*` is proxied
+     server-side and the browser only ever talks to one origin.
+4. **Verified live from the public frontend URL (2026-12-20):**
+   `/api/health` → 200 · demo login → JWT · 36 employees · dashboard ·
+   generate Jan-2026 → `feasible` (3,742 variables, 0 diagnostics) ·
+   validation → `critical: 0, publishable: true` · approve → publish ·
+   manual-edit / cell-PATCH / apply-change / approve / re-publish all → 409
+   on the published roster · CSV + XLSX exports · reports endpoints ·
+   CORS preflight allowed from the web origin · pytest 30/30.
+
+### Why not Render / Hugging Face?
+
+Deployment began per the original Render plan, but Render's API requires a
+card on file for account verification (HTTP 402) and Hugging Face now requires
+a PRO subscription for Docker Spaces (HTTP 402). Both were abandoned before
+any service was created. Vercel (already hosting the frontend) supports
+FastAPI natively on the free Hobby plan, so the backend was deployed there
+instead; `render.yaml` is retained as a ready blueprint for accounts that
+pass Render's verification.
 
 Security notes for production: strong `JWT_SECRET`, Postgres roles/least
 privilege, never expose the Supabase service-role key to the frontend, keep
-CORS restricted to the frontend origin, secrets only via platform env vars.
+CORS restricted to the frontend origin, secrets only via platform env vars
+(all three are set as env vars on the live deployment; the two secrets are
+stored encrypted).
 
 ---
 
@@ -542,8 +573,10 @@ invalid rosters can never be published without a person seeing the diagnostics.
 
 ## 14. Known limitations
 
-- **Not yet deployed** — see §12; blocked only on platform credentials
-  (Vercel/Render/Supabase/GitHub). No public URL is claimed.
+- **Free-tier hosting:** the live deployment (§12) runs on Vercel's Hobby
+  plan + Supabase's free tier — functions cold-start after idle (seconds) and
+  both are subject to the providers' free-tier limits; no uptime SLA is
+  implied.
 - SQLite is the default local database; production should use PostgreSQL
   (supported via `DATABASE_URL`; Alembic migrations still to be added).
 - Same-day multi-process work is modelled through daily workload caps and
@@ -572,7 +605,9 @@ and webhook-based audit event streaming.
 
 - **Approach/architecture note:** [`docs/APPROACH.md`](docs/APPROACH.md)
 - **Requirements traceability:** [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
-- **Repository:** to be published on GitHub once credentials are provided
+- **Repository:** https://github.com/rakeshbhakre/datastraw-roster
   (`.env` is git-ignored; `.env.example` holds placeholders only).
-- **Public URL:** pending deployment (§12) — will be added here only after a
-  live end-to-end verification from a fresh browser session.
+- **Public URL:** https://datastraw-smart-roster-web.vercel.app — deployed
+  and verified end-to-end through the public URL on 2026-12-20 (login →
+  generate → validate → approve → publish → read-only gate → exports;
+  details in §12).

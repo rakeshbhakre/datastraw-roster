@@ -13,7 +13,7 @@
 - [x] S9 — Tests: unit (calendars, offs, holidays, leaves, comp-offs, coverage, capacity, solver feasible/infeasible, validator, impact) + API integration. Run green.
 - [x] S10 — Frontend: Next.js App Router + TS + Tailwind + Lucide. Shell + login + dashboard + all modules + 5 roster views + generator + conflicts + reports.
 - [x] S11 — End-to-end verification: seed → login → generate roster → validate → edit → publish → export (API + browser preview).
-- [ ] S12 — Public deployment (Vercel + Render + Supabase): **blocked on user credentials** — exact steps in README. Local deployment fully verified instead.
+- [x] S12 — Public deployment (Supabase + Vercel ×2): **live and verified 2026-12-20** — frontend https://datastraw-smart-roster-web.vercel.app · API https://datastraw-smart-roster-api.vercel.app · topology, env vars and the verification log in README §12. (Render/HF were abandoned on their HTTP 402 card/PRO gates; no service was created there.)
 - [x] S13 — README (incl. 8 assessment answers) + submission approach note.
 
 ## Acceptance mapping (PDF §3 + master prompt Part 19)
@@ -21,4 +21,4 @@ R1/R2 → seed + org APIs (verified by tests + dashboard counts). R3/R4 → cale
 
 ## Honest status
 - Local app: fully functional and tested (see TEST_PLAN for results).
-- Public URL / GitHub: requires the user's Vercel/Render/Supabase/GitHub accounts — README gives copy-paste steps. No URLs are fabricated.
+- Public URL / GitHub: delivered — repo https://github.com/rakeshbhakre/datastraw-roster and live app https://datastraw-smart-roster-web.vercel.app (API: https://datastraw-smart-roster-api.vercel.app). Every URL here was verified with real HTTP requests.
